@@ -15,4 +15,13 @@ enum UserRole: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Administrator => 'Administrator',
+            self::Reviewer => 'Reviewer',
+            self::Approver => 'Approver (Head of SC)',
+        };
+    }
 }

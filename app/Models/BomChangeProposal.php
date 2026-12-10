@@ -15,7 +15,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'base_snapshot_id',
     'updated_sap_snapshot_id',
     'target_change_no',
+    'bom_no_doc',
+    'product_code',
     'reference_code',
+    'issued_date',
+    'batch_size',
     'pack_size',
     'proposed_base_quantity',
     'proposed_base_uom',
@@ -39,6 +43,8 @@ class BomChangeProposal extends Model
     {
         return [
             'proposed_base_quantity' => 'decimal:4',
+            'batch_size' => 'decimal:4',
+            'issued_date' => 'date',
             'status' => ProposalStatus::class,
             'reviewed_at' => 'datetime',
             'approved_at' => 'datetime',

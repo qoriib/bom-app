@@ -38,4 +38,20 @@ class SapBomSnapshotFactory extends Factory
             'uploaded_by' => User::factory(),
         ];
     }
+
+    public function updated(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'source_type' => SapSourceType::SapUpdated,
+            'source_filename' => 'sap_bom_updated.xlsx',
+        ]);
+    }
+
+    public function verified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'source_type' => SapSourceType::SapVerified,
+            'source_filename' => 'sap_bom_verified.xlsx',
+        ]);
+    }
 }

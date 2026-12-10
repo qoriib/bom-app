@@ -34,6 +34,7 @@ return new class extends Migration
             $table->string('costing', 10)->nullable();
             $table->string('priority', 20)->nullable();
             $table->string('sap_flag', 20)->nullable();
+            $table->string('combine_key', 120)->nullable()->index();
             $table->date('valid_from')->nullable();
             $table->date('valid_to')->nullable();
             $table->timestamps();

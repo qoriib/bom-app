@@ -16,4 +16,14 @@ enum MaterialType: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Fg => 'Finished Good (FG)',
+            self::Bulk => 'Bulk',
+            self::Component => 'Component',
+            self::Other => 'Lainnya',
+        };
+    }
 }

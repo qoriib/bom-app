@@ -15,4 +15,13 @@ enum SapSourceType: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::SapInitial => 'SAP Baseline (Awal)',
+            self::SapUpdated => 'SAP Update (Terbaru)',
+            self::SapVerified => 'SAP Terverifikasi',
+        };
+    }
 }

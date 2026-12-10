@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'costing',
     'priority',
     'sap_flag',
+    'combine_key',
     'valid_from',
     'valid_to',
 ])]

@@ -30,14 +30,14 @@ test('all bom tables and expected columns exist', function () {
 test('database seeder populates bom workflow data with working relationships', function () {
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::count())->toBe(3)
-        ->and(Material::count())->toBe(8)
-        ->and(SapBomSnapshot::count())->toBe(3)
-        ->and(SapBomSnapshotItem::count())->toBe(11)
-        ->and(BomChangeProposal::count())->toBe(2)
-        ->and(BomProposalItem::count())->toBe(7)
-        ->and(BomComparisonLog::count())->toBe(4)
-        ->and(BomWorkflowHistory::count())->toBe(6);
+    expect(User::count())->toBe(5)
+        ->and(Material::count())->toBe(28)
+        ->and(SapBomSnapshot::count())->toBe(19)
+        ->and(SapBomSnapshotItem::count())->toBe(58)
+        ->and(BomChangeProposal::count())->toBe(25)
+        ->and(BomProposalItem::count())->toBe(72)
+        ->and(BomComparisonLog::count())->toBe(23)
+        ->and(BomWorkflowHistory::count())->toBe(46);
 
     $proposal = BomChangeProposal::with([
         'baseSnapshot.material',

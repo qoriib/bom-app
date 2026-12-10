@@ -23,13 +23,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'item_change_no',
     'storage_location',
     'alt_item',
+    'alt_item_group',
     'item_group',
     'strategy',
     'priority',
     'usage_probability',
+    'combine_key',
     'change_status',
+    'auto_remark',
     'change_option',
+    'option_code',
     'item_remark',
+    'is_deleted_component',
 ])]
 class BomProposalItem extends Model
 {
@@ -46,6 +51,7 @@ class BomProposalItem extends Model
             'usage_probability' => 'decimal:2',
             'change_status' => ProposalItemChangeStatus::class,
             'change_option' => ProposalItemChangeOption::class,
+            'is_deleted_component' => 'boolean',
         ];
     }
 

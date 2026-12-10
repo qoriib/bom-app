@@ -19,28 +19,40 @@ class SapBomSnapshotItemFactory extends Factory
      */
     public function definition(): array
     {
+        $itemNo = fake()->numerify('0###');
+        $qty = fake()->randomFloat(4, 1, 500);
+        $uom = fake()->randomElement(['KG', 'G', 'L', 'EA']);
+
         return [
             'sap_bom_snapshot_id' => SapBomSnapshot::factory(),
-            'item_no' => fake()->numerify('0###'),
+            'item_no' => $itemNo,
             'item_id_code' => fake()->optional()->bothify('A##'),
-            'component_id' => Material::factory(),
+            'component_id' => Material::factory()->component(),
             'bom_component_name' => fake()->words(3, true),
             'item_category' => 'L',
             'bom_category' => 'M',
-            'quantity' => fake()->randomFloat(4, 1, 500),
-            'uom' => fake()->randomElement(['KG', 'G', 'L', 'EA']),
+            'quantity' => $qty,
+            'uom' => $uom,
             'item_change_no' => null,
             'deletion_indicator' => null,
-            'strategy' => null,
+            'strategy' => '2',
             'item_group' => null,
             'storage_location' => 'SL01',
             'alt_item' => null,
             'usage_probability' => 100.00,
             'costing' => 'X',
-            'priority' => null,
+            'priority' => '1',
             'sap_flag' => '1',
+            'combine_key' => "SAP|{$itemNo}|".number_format($qty, 4, '.', '')."|{$uom}",
             'valid_from' => now()->subMonths(3)->toDateString(),
             'valid_to' => now()->addYears(5)->toDateString(),
         ];
+    }
+
+    public function nonStock(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'item_category' => 'N',
+        ]);
     }
 }

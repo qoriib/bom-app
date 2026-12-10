@@ -32,15 +32,20 @@ return new class extends Migration
             $table->string('item_change_no', 50)->nullable();
             $table->string('storage_location', 20)->nullable();
             $table->string('alt_item', 10)->nullable();
+            $table->string('alt_item_group', 20)->nullable();
             $table->string('item_group', 20)->nullable();
             $table->string('strategy', 20)->nullable();
             $table->string('priority', 20)->nullable();
             $table->decimal('usage_probability', 6, 2)->nullable();
+            $table->string('combine_key', 120)->nullable()->index();
             $table->enum('change_status', ProposalItemChangeStatus::values())
                 ->default(ProposalItemChangeStatus::NoChange->value);
+            $table->string('auto_remark', 20)->default('No Change');
             $table->enum('change_option', ProposalItemChangeOption::values())
                 ->default(ProposalItemChangeOption::None->value);
+            $table->string('option_code', 5)->nullable();
             $table->string('item_remark', 255)->nullable();
+            $table->boolean('is_deleted_component')->default(false);
             $table->timestamps();
         });
     }

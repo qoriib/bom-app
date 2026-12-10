@@ -14,4 +14,12 @@ enum ProposalItemChangeStatus: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::NoChange => 'No Change',
+            self::Change => 'Change',
+        };
+    }
 }

@@ -21,4 +21,19 @@ enum WorkflowAction: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Submit => 'Dikirim ke Reviewer',
+            self::ReviewApprove => 'Disetujui Reviewer',
+            self::ReviewReject => 'Dikembalikan Reviewer',
+            self::Approve => 'Disetujui Approver',
+            self::ApproveReject => 'Dikembalikan Approver',
+            self::UploadSapResult => 'Upload Hasil SAP',
+            self::MarkMatched => 'Hasil SAP Sesuai',
+            self::MarkMismatch => 'Selisih SAP',
+            self::SendToActivation => 'Dikirim ke Activation',
+        };
+    }
 }
