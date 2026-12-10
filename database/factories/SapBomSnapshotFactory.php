@@ -2,7 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\SapSourceType;
+use App\Models\Material;
 use App\Models\SapBomSnapshot;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +21,21 @@ class SapBomSnapshotFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'material_id' => Material::factory(),
+            'plant' => '0100',
+            'bom_usage' => '1',
+            'bom_number' => fake()->numerify('0000####'),
+            'alt_bom' => '1',
+            'bom_status' => '1',
+            'base_quantity' => 1000.0000,
+            'base_uom' => 'KG',
+            'header_change_no' => fake()->optional()->bothify('ECN-2026-###'),
+            'bom_description' => fake()->sentence(4),
+            'valid_from' => now()->subMonths(3)->toDateString(),
+            'valid_to' => now()->addYears(5)->toDateString(),
+            'source_type' => SapSourceType::SapInitial,
+            'source_filename' => 'sap_bom_export.xlsx',
+            'uploaded_by' => User::factory(),
         ];
     }
 }
