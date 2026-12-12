@@ -69,7 +69,7 @@ class BomWorkflowService
                 'actor_id' => $actor->id,
                 'actor_role' => $actor->role,
                 'action' => WorkflowAction::Approve,
-                'comment' => $comment ?: 'Disetujui oleh Approver (Head of SC), siap diupdate ke SAP.',
+                'comment' => $comment ?: 'Disetujui oleh Approver, siap diupdate ke SAP.',
                 'created_at' => now(),
             ]);
 

@@ -60,7 +60,7 @@ class BomReviewController extends Controller
 
         return redirect()
             ->route('reviews.index')
-            ->with('success', "Proposal {$proposal->proposal_code} disetujui dan diteruskan ke Approver (Head of SC).");
+            ->with('success', "Proposal {$proposal->proposal_code} disetujui dan diteruskan ke Approver.");
     }
 
     public function reject(RejectDecisionRequest $request, BomChangeProposal $proposal): RedirectResponse
