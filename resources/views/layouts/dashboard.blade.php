@@ -18,12 +18,25 @@
         .font-mono {
             font-family: 'Roboto Mono', monospace;
         }
+
+        .badge {
+            --bs-badge-padding-x: 0.8em;
+            --bs-badge-padding-y: 0.5em;
+        }
         
         @media (min-width: 992px) {
             .dashboard-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
                 width: 280px;
-                min-height: 100vh;
-                flex-shrink: 0;
+                height: 100vh;
+                overflow-y: auto;
+                z-index: 1020;
+            }
+
+            .dashboard-main {
+                margin-left: 280px;
             }
         }
     </style>
@@ -48,7 +61,7 @@
         </div>
 
         {{-- Area Utama Dashboard --}}
-        <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0;">
+        <div class="dashboard-main flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0;">
             {{-- Topbar --}}
             <header class="navbar bg-white border-bottom px-3 px-lg-4">
                 <div class="d-flex align-items-center gap-2">
@@ -57,15 +70,6 @@
                     </button>
                     <span class="navbar-brand mb-0 h6">@yield('page-heading', 'Dashboard')</span>
                 </div>
-
-                @auth
-                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Logout">
-                            <i class="bi bi-box-arrow-right me-1"></i>Logout
-                        </button>
-                    </form>
-                @endauth
             </header>
 
             {{-- Konten Halaman --}}

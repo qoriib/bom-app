@@ -86,8 +86,16 @@
         @endif
     </ul>
 
-    <div class="mt-auto pt-3 px-2">
-        <div class="small fw-semibold text-white text-truncate">{{ auth()->user()->name }}</div>
-        <div class="small text-secondary text-truncate" style="font-size: 0.75rem;">{{ auth()->user()->role->label() }}</div>
+    <div class="mt-auto pt-3 px-2 border-top border-secondary d-flex align-items-center justify-content-between gap-2">
+        <div class="overflow-hidden">
+            <div class="small fw-semibold text-white text-truncate">{{ auth()->user()->name }}</div>
+            <div class="small text-secondary text-truncate" style="font-size: 0.75rem;">{{ auth()->user()->role->label() }}</div>
+        </div>
+        <form method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+            @csrf
+            <button type="submit" class="btn btn-outline-danger btn-sm" title="Logout" aria-label="Logout">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
     </div>
 @endauth
