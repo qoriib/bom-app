@@ -8,7 +8,7 @@
         <div class="small text-secondary">
             {{ $snapshot->material->material_number }} | BOM {{ $snapshot->bom_number }} | Change No: {{ $snapshot->header_change_no ?? '-' }}
         </div>
-        @if (auth()->user()->role === \App\Enums\UserRole::Requester)
+        @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
             <a href="{{ route('bom-proposals.create', ['snapshot_id' => $snapshot->id]) }}" class="btn btn-primary btn-sm">
                 Buat Proposal
             </a>

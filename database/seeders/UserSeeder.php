@@ -16,18 +16,18 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
-                'name' => 'Requester BoM (PPIC)',
-                'email' => 'requester@bomapp.test',
+                'name' => 'Admin Sistem SAP',
+                'email' => 'admin@bomapp.test',
                 'password' => Hash::make('password123'),
-                'role' => UserRole::Requester,
+                'role' => UserRole::Administrator,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ],
             [
-                'name' => 'PPIC Specialist 2',
+                'name' => 'Admin / PPIC 2',
                 'email' => 'ppic2@bomapp.test',
                 'password' => Hash::make('password123'),
-                'role' => UserRole::Requester,
+                'role' => UserRole::Administrator,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ],
@@ -48,18 +48,10 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
             [
-                'name' => 'Admin Sistem SAP',
-                'email' => 'admin@bomapp.test',
-                'password' => Hash::make('password123'),
-                'role' => UserRole::Administrator,
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ],
-            [
                 'name' => 'User Nonaktif',
                 'email' => 'inactive@bomapp.test',
                 'password' => Hash::make('password123'),
-                'role' => UserRole::Requester,
+                'role' => UserRole::Administrator,
                 'is_active' => false,
                 'email_verified_at' => now(),
             ],

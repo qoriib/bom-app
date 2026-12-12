@@ -19,7 +19,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'role:requester,reviewer,approver,administrator'])->group(function () {
+Route::middleware(['auth', 'role:administrator,reviewer,approver'])->group(function () {
 
     // Dashboard / Ringkasan Alur BoM
     Route::get('/', [BomProposalController::class, 'index'])->name('dashboard');
@@ -47,7 +47,7 @@ Route::middleware(['auth', 'role:requester,reviewer,approver,administrator'])->g
     Route::prefix('bom-proposals')->name('bom-proposals.')->group(function () {
         Route::get('/', [BomProposalController::class, 'index'])->name('index');
 
-        Route::middleware(['role:requester'])->group(function () {
+        Route::middleware(['role:administrator'])->group(function () {
             Route::get('/create/from-snapshot', [BomProposalController::class, 'create'])->name('create');
             Route::post('/', [BomProposalController::class, 'store'])->name('store');
             Route::get('/{proposal}/edit', [BomProposalController::class, 'edit'])->name('edit');

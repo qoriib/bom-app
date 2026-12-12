@@ -30,7 +30,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => UserRole::Requester,
+            'role' => UserRole::Administrator,
             'is_active' => true,
             'remember_token' => Str::random(10),
         ];
@@ -40,13 +40,6 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
-        ]);
-    }
-
-    public function requester(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Requester,
         ]);
     }
 

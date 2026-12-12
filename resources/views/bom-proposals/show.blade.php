@@ -12,7 +12,7 @@
             <a href="{{ route('reconciliations.audit-trail.export', $proposal) }}" class="btn btn-outline-secondary btn-sm">
                 Audit Trail
             </a>
-            @if (auth()->user()->role === \App\Enums\UserRole::Requester && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
+            @if (auth()->user()->role === \App\Enums\UserRole::Administrator && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
                 <a href="{{ route('bom-proposals.edit', $proposal) }}" class="btn btn-warning btn-sm">Edit</a>
             @endif
         </div>

@@ -55,7 +55,7 @@
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <a href="{{ route('sap-snapshots.show', $snapshot) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i></a>
-                                    @if (auth()->user()->role === \App\Enums\UserRole::Requester)
+                                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
                                         <a href="{{ route('bom-proposals.create', ['snapshot_id' => $snapshot->id]) }}" class="btn btn-outline-primary btn-sm">Buat Proposal</a>
                                     @endif
                                 </div>

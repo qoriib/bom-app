@@ -89,8 +89,6 @@
                 <div class="d-flex gap-2">
                     @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
                         <a href="{{ route('sap-snapshots.create') }}" class="btn btn-outline-secondary btn-sm">Import Snapshot</a>
-                    @endif
-                    @if (auth()->user()->role === \App\Enums\UserRole::Requester)
                         <a href="{{ route('bom-proposals.create') }}" class="btn btn-primary btn-sm">Buat Proposal</a>
                     @endif
                 </div>
@@ -132,7 +130,7 @@
                                 <div class="d-inline-flex gap-1">
                                     <a href="{{ route('bom-proposals.show', $proposal) }}" class="btn btn-outline-secondary btn-sm" title="Detail"><i class="bi bi-eye"></i></a>
 
-                                    @if (auth()->user()->role === \App\Enums\UserRole::Requester && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
+                                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
                                         <a href="{{ route('bom-proposals.edit', $proposal) }}" class="btn btn-outline-primary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                     @endif
 

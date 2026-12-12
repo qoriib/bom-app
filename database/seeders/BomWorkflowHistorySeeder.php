@@ -16,7 +16,6 @@ class BomWorkflowHistorySeeder extends Seeder
      */
     public function run(): void
     {
-        $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
         $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
         $ppic2 = User::where('email', 'ppic2@bomapp.test')->firstOrFail();
         $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
@@ -28,8 +27,8 @@ class BomWorkflowHistorySeeder extends Seeder
             // PROP-2026-0001
             [
                 'bom_change_proposal_id' => $proposals['PROP-2026-0001']->id,
-                'actor_id' => $requester->id,
-                'actor_role' => UserRole::Requester,
+                'actor_id' => $admin->id,
+                'actor_role' => UserRole::Administrator,
                 'action' => WorkflowAction::Submit,
                 'comment' => 'Pengajuan perubahan komposisi Bulk Formula Cream A.',
                 'created_at' => now()->subDays(3),
@@ -69,8 +68,8 @@ class BomWorkflowHistorySeeder extends Seeder
             // PROP-2026-0002
             [
                 'bom_change_proposal_id' => $proposals['PROP-2026-0002']->id,
-                'actor_id' => $requester->id,
-                'actor_role' => UserRole::Requester,
+                'actor_id' => $admin->id,
+                'actor_role' => UserRole::Administrator,
                 'action' => WorkflowAction::Submit,
                 'comment' => 'Pengajuan penambahan scrap allowance tube 1%.',
                 'created_at' => now()->subHours(2),
@@ -79,7 +78,7 @@ class BomWorkflowHistorySeeder extends Seeder
             [
                 'bom_change_proposal_id' => $proposals['PROP-2026-0004']->id,
                 'actor_id' => $ppic2->id,
-                'actor_role' => UserRole::Requester,
+                'actor_role' => UserRole::Administrator,
                 'action' => WorkflowAction::Submit,
                 'comment' => 'Pengajuan reaktif spesifikasi tube.',
                 'created_at' => now()->subDays(4),
@@ -124,9 +123,9 @@ class BomWorkflowHistorySeeder extends Seeder
             BomWorkflowHistory::create([
                 'bom_change_proposal_id' => $prop->id,
                 'actor_id' => $prop->created_by,
-                'actor_role' => UserRole::Requester,
+                'actor_role' => UserRole::Administrator,
                 'action' => WorkflowAction::Submit,
-                'comment' => "Pengajuan {$code} dibuat oleh PPIC.",
+                'comment' => "Pengajuan {$code} dibuat oleh Administrator.",
                 'created_at' => now()->subDays(26 - $num),
             ]);
 

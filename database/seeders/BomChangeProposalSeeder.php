@@ -16,7 +16,7 @@ class BomChangeProposalSeeder extends Seeder
      */
     public function run(): void
     {
-        $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
+        $requester = User::where('email', 'admin@bomapp.test')->firstOrFail();
         $ppic2 = User::where('email', 'ppic2@bomapp.test')->firstOrFail();
         $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
         $approver = User::where('email', 'approver@bomapp.test')->firstOrFail();
