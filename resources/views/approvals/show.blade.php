@@ -4,30 +4,29 @@
 @section('page-heading', "Approval Proposal {$proposal->proposal_code}")
 
 @section('content')
-    <div class="mb-2 small text-secondary">
+    <div class="mb-3 text-secondary">
         {{ $proposal->baseSnapshot->material->material_code }} — {{ $proposal->baseSnapshot->material->material_number }}
     </div>
 
     <div class="card mb-3">
-        <div class="card-header bg-white fw-semibold small">Detail Perubahan BoM</div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-nowrap">
+            <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th>Item</th>
-                        <th>Component</th>
-                        <th class="text-end">Qty</th>
-                        <th>UoM</th>
-                        <th>Opsi</th>
-                        <th>Status</th>
-                        <th>Remark</th>
+                        <th class="fw-medium">Item</th>
+                        <th class="fw-medium">Component</th>
+                        <th class="fw-medium text-end">Qty</th>
+                        <th class="fw-medium">UoM</th>
+                        <th class="fw-medium">Opsi</th>
+                        <th class="fw-medium">Status</th>
+                        <th class="fw-medium">Remark</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($proposal->items as $item)
                         <tr class="{{ $item->change_status === \App\Enums\ProposalItemChangeStatus::Change ? 'table-warning' : '' }}">
                             <td class="font-monospace">{{ $item->item_no }}</td>
-                            <td><span class="font-monospace fw-semibold">{{ $item->component->material_code }}</span> — {{ $item->bom_component_name }}</td>
+                            <td><span class="font-monospace">{{ $item->component->material_code }}</span> — {{ $item->bom_component_name }}</td>
                             <td class="text-end font-monospace">{{ number_format((float) $item->quantity, 4) }}</td>
                             <td class="font-monospace">{{ $item->uom }}</td>
                             <td>{{ $item->change_option->label() }}</td>
@@ -48,17 +47,16 @@
         <div class="col-md-6">
             <div class="card border-success h-100">
                 <div class="card-body">
-                    <h6 class="card-title text-success">Approve (Siap Diubah di SAP)</h6>
                     <form method="POST" action="{{ route('approvals.approve', $proposal) }}">
                         @csrf
                         <div class="mb-3">
-                            <textarea name="comment" rows="2" placeholder="Catatan approval (opsional)..."
+                            <textarea name="comment" rows="2" placeholder="Catatan persetujuan..."
                                       class="form-control form-control-sm @error('comment') is-invalid @enderror">{{ old('comment') }}</textarea>
                             @error('comment')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <button type="submit" class="btn btn-success btn-sm">Approve Proposal</button>
+                        <button type="submit" class="btn btn-success btn-sm">Setujui Proposal</button>
                     </form>
                 </div>
             </div>
@@ -67,11 +65,10 @@
         <div class="col-md-6">
             <div class="card border-danger h-100">
                 <div class="card-body">
-                    <h6 class="card-title text-danger">Tolak / Kembalikan untuk Revisi</h6>
                     <form method="POST" action="{{ route('approvals.reject', $proposal) }}">
                         @csrf
                         <div class="mb-3">
-                            <textarea name="comment" rows="2" required minlength="5" placeholder="Alasan revisi wajib diisi (min. 5 karakter)..."
+                            <textarea name="comment" rows="2" required minlength="5" placeholder="Catatan persetujuan..."
                                       class="form-control form-control-sm @error('comment') is-invalid @enderror">{{ old('comment') }}</textarea>
                             @error('comment')
                                 <div class="invalid-feedback">{{ $message }}</div>

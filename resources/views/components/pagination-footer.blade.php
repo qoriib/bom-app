@@ -1,7 +1,7 @@
 @props(['paginator'])
 
 @if ($paginator instanceof \Illuminate\Pagination\LengthAwarePaginator)
-    <div class="card-footer bg-white">
+    <div class="card-footer small bg-white">
         @if ($paginator->hasPages())
             {{ $paginator->withQueryString()->links('pagination::bootstrap-5') }}
         @else

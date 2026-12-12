@@ -21,7 +21,7 @@ enum UserRole: string
         return match ($this) {
             self::Administrator => 'Administrator',
             self::Reviewer => 'Reviewer',
-            self::Approver => 'Approver (Head of SC)',
+            self::Approver => 'Approver',
         };
     }
 }

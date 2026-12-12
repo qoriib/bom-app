@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen User & Role')
-@section('page-heading', 'Manajemen User & Role')
+@section('title', 'Pengelolaan Pengguna')
+@section('page-heading', 'Pengelolaan Pengguna')
 
 @section('content')
     <div class="card mb-3">
@@ -45,7 +45,7 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small mb-1 d-none d-md-block">&nbsp;</label>
-                    <button type="submit" class="btn btn-primary btn-sm w-100">Tambah User</button>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Tambah</button>
                 </div>
             </form>
         </div>
@@ -53,20 +53,20 @@
 
     <div class="card pb-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-nowrap">
+            <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th class="text-end">Aksi</th>
+                        <th class="fw-medium">Nama</th>
+                        <th class="fw-medium">Email</th>
+                        <th class="fw-medium">Role</th>
+                        <th class="fw-medium">Status</th>
+                        <th class="fw-medium text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
                         <tr>
-                            <td class="fw-semibold">{{ $user->name }}</td>
+                            <td>{{ $user->name }}</td>
                             <td class="font-monospace">{{ $user->email }}</td>
                             <td>
                                 <form method="POST" action="{{ route('users.update-role', $user) }}" class="d-flex align-items-center gap-2">

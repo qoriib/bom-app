@@ -20,9 +20,9 @@ enum MaterialType: string
     public function label(): string
     {
         return match ($this) {
-            self::Fg => 'Finished Good (FG)',
+            self::Fg => 'Produk',
             self::Bulk => 'Bulk',
-            self::Component => 'Component',
+            self::Component => 'Komponen',
             self::Other => 'Lainnya',
         };
     }

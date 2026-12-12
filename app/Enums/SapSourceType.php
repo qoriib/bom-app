@@ -19,8 +19,8 @@ enum SapSourceType: string
     public function label(): string
     {
         return match ($this) {
-            self::SapInitial => 'SAP Baseline (Awal)',
-            self::SapUpdated => 'SAP Update (Terbaru)',
+            self::SapInitial => 'SAP Baseline',
+            self::SapUpdated => 'SAP Perubahan',
             self::SapVerified => 'SAP Terverifikasi',
         };
     }

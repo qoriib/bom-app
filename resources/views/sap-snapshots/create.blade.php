@@ -22,7 +22,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">Header Change Number (Opsional Override)</label>
+                    <label class="form-label small fw-semibold">Header Change Number (Opsional)</label>
                     <input type="text" name="header_change_no" value="{{ old('header_change_no') }}" placeholder="ECN-2026-001"
                            class="form-control form-control-sm @error('header_change_no') is-invalid @enderror">
                     @error('header_change_no')
@@ -31,7 +31,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold">File Export SAP (.csv, .txt, .xlsx)</label>
+                    <label class="form-label small fw-semibold">File Export SAP (CSV, TXT, XLSX)</label>
                     <input type="file" name="file" accept=".csv,.txt,.xlsx"
                            class="form-control form-control-sm @error('file') is-invalid @enderror" required>
                     @error('file')

@@ -29,7 +29,7 @@ enum ProposalStatus: string
             self::SubmittedToReviewer => 'Menunggu Review',
             self::RevisionNeeded => 'Perlu Revisi',
             self::SubmittedToApprover => 'Menunggu Approval',
-            self::Approved => 'Disetujui (Siap Update SAP)',
+            self::Approved => 'Disetujui',
             self::SapReconciliationPending => 'Menunggu Rekonsiliasi SAP',
             self::SapMismatch => 'Selisih SAP',
             self::ReadyForActivation => 'Siap Aktivasi',

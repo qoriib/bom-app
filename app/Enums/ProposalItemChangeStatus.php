@@ -18,8 +18,8 @@ enum ProposalItemChangeStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::NoChange => 'No Change',
-            self::Change => 'Change',
+            self::NoChange => 'Tidak Berubah',
+            self::Change => 'Berubah',
         };
     }
 }

@@ -65,31 +65,24 @@
     {{-- Tabel Daftar Proposal --}}
     <div class="card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-nowrap">
+            <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th>Kode Proposal</th>
-                        <th>Produk (Bulk/FG)</th>
-                        <th>Change No.</th>
-                        <th class="text-end">Base Qty</th>
-                        <th>Status</th>
-                        <th class="text-end">Items</th>
-                        <th class="text-end">Aksi</th>
+                        <th class="fw-medium">Kode Proposal</th>
+                        <th class="fw-medium">Produk</th>
+                        <th class="fw-medium">Change No.</th>
+                        <th class="fw-medium text-end">Base Qty</th>
+                        <th class="fw-medium">Status</th>
+                        <th class="fw-medium text-end">Items</th>
+                        <th class="fw-medium text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($proposals as $proposal)
                         <tr>
-                            <td>
-                                <a href="{{ route('bom-proposals.show', $proposal) }}" class="fw-semibold text-decoration-none font-monospace">
-                                    {{ $proposal->proposal_code }}
-                                </a>
-                                <div class="small text-secondary font-monospace">{{ $proposal->created_at?->format('d M Y H:i') }}</div>
+                            <td><span class="font-monospace">{{ $proposal->proposal_code }}</a>
                             </td>
-                            <td>
-                                <span class="font-monospace fw-semibold">{{ $proposal->baseSnapshot->material->material_code ?? '-' }}</span>
-                                <span class="text-secondary small">({{ $proposal->baseSnapshot->material->material_number ?? '-' }})</span>
-                            </td>
+                            <td>{{ $proposal->baseSnapshot->material->material_number ?? '-' }}</td>
                             <td class="font-monospace">{{ $proposal->target_change_no ?? $proposal->baseSnapshot->header_change_no ?? '-' }}</td>
                             <td class="text-end font-monospace">{{ number_format((float) $proposal->proposed_base_quantity, 4) }} {{ $proposal->proposed_base_uom }}</td>
                             <td>
@@ -98,7 +91,7 @@
                             <td class="text-end font-monospace">{{ $proposal->items_count }}</td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
-                                    <a href="{{ route('bom-proposals.show', $proposal) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye me-1"></i>Detail</a>
+                                    <a href="{{ route('bom-proposals.show', $proposal) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i></a>
 
                                     @if (auth()->user()->role === \App\Enums\UserRole::Administrator && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
                                         <a href="{{ route('bom-proposals.edit', $proposal) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>

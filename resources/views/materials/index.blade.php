@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Master Materials')
-@section('page-heading', 'Master Data Materials')
+@section('title', 'Pengelolaan Material')
+@section('page-heading', 'Pengelolaan Material')
 
 @section('content')
     @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
@@ -10,7 +10,7 @@
                 <form method="POST" action="{{ route('materials.store') }}" class="row g-2 align-items-start">
                     @csrf
                     <div class="col-md-2">
-                        <label class="form-label small mb-1">Material Code</label>
+                        <label class="form-label small mb-1">Kode Material</label>
                         <input type="text" name="material_code" value="{{ old('material_code') }}" required placeholder="MAT-0300"
                                class="form-control form-control-sm @error('material_code') is-invalid @enderror">
                         @error('material_code')
@@ -18,7 +18,7 @@
                         @enderror
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small mb-1">Material Number / Name</label>
+                        <label class="form-label small mb-1">Nama Material</label>
                         <input type="text" name="material_number" value="{{ old('material_number') }}" required placeholder="Nama Material"
                                class="form-control form-control-sm @error('material_number') is-invalid @enderror">
                         @error('material_number')
@@ -26,7 +26,7 @@
                         @enderror
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small mb-1">Type</label>
+                        <label class="form-label small mb-1">Tipe</label>
                         <select name="material_type" class="form-select form-select-sm @error('material_type') is-invalid @enderror">
                             @foreach ($materialTypes as $type)
                                 <option value="{{ $type->value }}" @selected(old('material_type') === $type->value)>{{ $type->label() }}</option>
@@ -37,7 +37,7 @@
                         @enderror
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small mb-1">Base UoM</label>
+                        <label class="form-label small mb-1">UoM</label>
                         <input type="text" name="base_uom" value="{{ old('base_uom') }}" required placeholder="KG"
                                class="form-control form-control-sm @error('base_uom') is-invalid @enderror">
                         @error('base_uom')
@@ -46,7 +46,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small mb-1 d-none d-md-block">&nbsp;</label>
-                        <button type="submit" class="btn btn-primary btn-sm w-100">Tambah Material</button>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Tambah</button>
                     </div>
                 </form>
             </div>
@@ -55,22 +55,22 @@
 
     <div class="card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-nowrap">
+            <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th>Material Code</th>
-                        <th>Material Number / Name</th>
-                        <th>Type</th>
-                        <th>Base UoM</th>
+                        <th class="fw-medium">Kode Material</th>
+                        <th class="fw-medium">Nama Material</th>
+                        <th class="fw-medium">Tipe</th>
+                        <th class="fw-medium">UoM</th>
                         @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
-                            <th class="text-end">Aksi</th>
+                            <th class="fw-medium text-end">Aksi</th>
                         @endif
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($materials as $material)
                         <tr>
-                            <td class="fw-semibold font-monospace">{{ $material->material_code }}</td>
+                            <td class="font-monospace">{{ $material->material_code }}</td>
                             <td>{{ $material->material_number }}</td>
                             <td><span class="badge text-bg-secondary">{{ $material->material_type->label() }}</span></td>
                             <td class="font-monospace">{{ $material->base_uom }}</td>

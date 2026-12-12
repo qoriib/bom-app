@@ -3,8 +3,6 @@
 @section('title', 'Masuk')
 
 @section('content')
-    <h2 class="h6 mb-3">Masuk ke Akun</h2>
-
     <form method="POST" action="{{ route('login.attempt') }}">
         @csrf
 
@@ -45,12 +43,4 @@
 
         <button type="submit" class="btn btn-primary w-100">Login</button>
     </form>
-
-    <hr class="my-3">
-    <div class="small text-secondary">
-        <div class="fw-semibold text-body mb-1">Akun Demo (password: <code>password</code>):</div>
-        <div>Administrator: <code>admin@bomapp.test</code></div>
-        <div>Reviewer: <code>reviewer@bomapp.test</code></div>
-        <div>Approver: <code>approver@bomapp.test</code></div>
-    </div>
 @endsection

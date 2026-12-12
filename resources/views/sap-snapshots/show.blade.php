@@ -10,7 +10,7 @@
         </div>
         @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
             <a href="{{ route('bom-proposals.create', ['snapshot_id' => $snapshot->id]) }}" class="btn btn-primary btn-sm">
-                + Buat Proposal dari Snapshot Ini
+                Buat Proposal
             </a>
         @endif
     </div>
@@ -28,23 +28,23 @@
 
     <div class="card">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-nowrap">
+            <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th>Item</th>
-                        <th>Component</th>
-                        <th>ICt</th>
-                        <th class="text-end">Quantity</th>
-                        <th>UoM</th>
-                        <th>StLoc</th>
-                        <th>Change No</th>
+                        <th class="fw-medium">Item</th>
+                        <th class="fw-medium">Component</th>
+                        <th class="fw-medium">ICt</th>
+                        <th class="fw-medium text-end">Quantity</th>
+                        <th class="fw-medium">UoM</th>
+                        <th class="fw-medium">StLoc</th>
+                        <th class="fw-medium">Change No</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($snapshot->items as $item)
                         <tr>
                             <td class="font-monospace">{{ $item->item_no }}</td>
-                            <td><span class="fw-semibold font-monospace">{{ $item->component->material_code }}</span> — {{ $item->bom_component_name }}</td>
+                            <td><span class="font-monospace">{{ $item->component->material_code }}</span> — {{ $item->bom_component_name }}</td>
                             <td class="font-monospace">{{ $item->item_category }}</td>
                             <td class="text-end font-monospace">{{ number_format((float) $item->quantity, 4) }}</td>
                             <td class="font-monospace">{{ $item->uom }}</td>
