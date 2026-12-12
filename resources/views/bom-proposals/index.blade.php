@@ -1,26 +1,64 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Daftar Proposal BoM')
+@section('title', 'Proposal BoM')
 @section('page-heading', 'Proposal Perubahan BoM')
 
 @section('content')
-    {{-- Ringkasan Status --}}
-    <div class="row g-2 mb-3">
-        @foreach ($statuses as $status)
-            <div class="col-6 col-md-4 col-xl-2">
-                <a href="{{ route('bom-proposals.index', ['status' => $status->value]) }}" class="text-decoration-none">
-                    <div class="card h-100">
-                        <div class="card-body py-2 px-3">
-                            <div class="small text-secondary text-truncate">{{ $status->label() }}</div>
-                            <div class="h5 mb-0 mt-1 text-dark font-monospace">{{ $statusCounts[$status->value] ?? 0 }}</div>
-                        </div>
+    @php
+        $totalCount = collect($statusCounts)->sum();
+        $inProgressCount = ($statusCounts['SUBMITTED_TO_REVIEWER'] ?? 0)
+            + ($statusCounts['SUBMITTED_TO_APPROVER'] ?? 0)
+            + ($statusCounts['REVISION_NEEDED'] ?? 0);
+        $sapProcessCount = ($statusCounts['APPROVED'] ?? 0)
+            + ($statusCounts['SAP_RECONCILIATION_PENDING'] ?? 0)
+            + ($statusCounts['SAP_MISMATCH'] ?? 0)
+            + ($statusCounts['READY_FOR_ACTIVATION'] ?? 0);
+        $completedCount = $statusCounts['COMPLETED'] ?? 0;
+    @endphp
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <a href="{{ route('bom-proposals.index') }}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div class="card-body py-2 px-3">
+                        <div class="small text-secondary">Total Proposal</div>
+                        <div class="h5 mb-0 mt-1 text-dark font-monospace">{{ $totalCount }}</div>
                     </div>
-                </a>
-            </div>
-        @endforeach
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ route('bom-proposals.index', ['status' => 'SUBMITTED_TO_REVIEWER']) }}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div class="card-body py-2 px-3">
+                        <div class="small text-secondary">Review &amp; Approval</div>
+                        <div class="h5 mb-0 mt-1 text-dark font-monospace">{{ $inProgressCount }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ route('bom-proposals.index', ['status' => 'SAP_RECONCILIATION_PENDING']) }}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div class="card-body py-2 px-3">
+                        <div class="small text-secondary">Proses &amp; Rekonsiliasi SAP</div>
+                        <div class="h5 mb-0 mt-1 text-dark font-monospace">{{ $sapProcessCount }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ route('bom-proposals.index', ['status' => 'COMPLETED']) }}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div class="card-body py-2 px-3">
+                        <div class="small text-secondary">Selesai</div>
+                        <div class="h5 mb-0 mt-1 text-dark font-monospace">{{ $completedCount }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
     </div>
 
-    {{-- Filter & Tombol Aksi --}}
     <div class="card mb-3">
         <div class="card-body">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -31,7 +69,7 @@
                             name="search"
                             value="{{ request('search') }}"
                             class="form-control form-control-sm"
-                            placeholder="Kode Bulk/FG atau Proposal"
+                            placeholder="Kode Produk atau Proposal"
                         >
                     </div>
                     <div class="col-auto">
@@ -43,34 +81,31 @@
                         </select>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-secondary btn-sm"><i class="bi bi-funnel me-1"></i>Filter</button>
+                        <button type="submit" class="btn btn-secondary btn-sm" title="Filter"><i class="bi bi-search"></i></button>
                         <a href="{{ route('bom-proposals.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                     </div>
                 </form>
 
-                @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('sap-snapshots.create') }}" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-upload me-1"></i>Import Snapshot SAP
-                        </a>
-                        <a href="{{ route('bom-proposals.create') }}" class="btn btn-primary btn-sm">
-                            <i class="bi bi-plus-lg me-1"></i>Buat Proposal BoM
-                        </a>
-                    </div>
-                @endif
+                <div class="d-flex gap-2">
+                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator)
+                        <a href="{{ route('sap-snapshots.create') }}" class="btn btn-outline-secondary btn-sm">Import Snapshot</a>
+                    @endif
+                    @if (auth()->user()->role === \App\Enums\UserRole::Requester)
+                        <a href="{{ route('bom-proposals.create') }}" class="btn btn-primary btn-sm">Buat Proposal</a>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- Tabel Daftar Proposal --}}
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle small mb-0 text-nowrap">
                 <thead class="table-light">
                     <tr>
-                        <th class="fw-medium">Kode Proposal</th>
+                        <th class="fw-medium">Proposal</th>
                         <th class="fw-medium">Produk</th>
-                        <th class="fw-medium">Change No.</th>
+                        <th class="fw-medium">Change No</th>
                         <th class="fw-medium text-end">Base Qty</th>
                         <th class="fw-medium">Status</th>
                         <th class="fw-medium text-end">Items</th>
@@ -80,33 +115,37 @@
                 <tbody>
                     @forelse ($proposals as $proposal)
                         <tr>
-                            <td><span class="font-monospace">{{ $proposal->proposal_code }}</a>
+                            <td>
+                                <a href="{{ route('bom-proposals.show', $proposal) }}" class="text-decoration-none font-monospace">
+                                    {{ $proposal->proposal_code }}
+                                </a>
                             </td>
-                            <td>{{ $proposal->baseSnapshot->material->material_number ?? '-' }}</td>
+                            <td>
+                                <span class="font-monospace">{{ $proposal->baseSnapshot->material->material_code ?? '-' }}</span>
+                                — {{ $proposal->baseSnapshot->material->material_number ?? '-' }}
+                            </td>
                             <td class="font-monospace">{{ $proposal->target_change_no ?? $proposal->baseSnapshot->header_change_no ?? '-' }}</td>
                             <td class="text-end font-monospace">{{ number_format((float) $proposal->proposed_base_quantity, 4) }} {{ $proposal->proposed_base_uom }}</td>
-                            <td>
-                                <x-status-badge :status="$proposal->status" />
-                            </td>
+                            <td><x-status-badge :status="$proposal->status" /></td>
                             <td class="text-end font-monospace">{{ $proposal->items_count }}</td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
-                                    <a href="{{ route('bom-proposals.show', $proposal) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i></a>
+                                    <a href="{{ route('bom-proposals.show', $proposal) }}" class="btn btn-outline-secondary btn-sm" title="Detail"><i class="bi bi-eye"></i></a>
 
-                                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
-                                        <a href="{{ route('bom-proposals.edit', $proposal) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+                                    @if (auth()->user()->role === \App\Enums\UserRole::Requester && in_array($proposal->status, [\App\Enums\ProposalStatus::Draft, \App\Enums\ProposalStatus::RevisionNeeded], true))
+                                        <a href="{{ route('bom-proposals.edit', $proposal) }}" class="btn btn-outline-primary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                     @endif
 
-                                    @if ($proposal->status === \App\Enums\ProposalStatus::SubmittedToReviewer && in_array(auth()->user()->role, [\App\Enums\UserRole::Reviewer, \App\Enums\UserRole::Administrator], true))
-                                        <a href="{{ route('reviews.show', $proposal) }}" class="btn btn-outline-warning btn-sm"><i class="bi bi-clipboard-check me-1"></i>Review</a>
+                                    @if ($proposal->status === \App\Enums\ProposalStatus::SubmittedToReviewer && auth()->user()->role === \App\Enums\UserRole::Reviewer)
+                                        <a href="{{ route('reviews.show', $proposal) }}" class="btn btn-outline-warning btn-sm">Review</a>
                                     @endif
 
-                                    @if ($proposal->status === \App\Enums\ProposalStatus::SubmittedToApprover && in_array(auth()->user()->role, [\App\Enums\UserRole::Approver, \App\Enums\UserRole::Administrator], true))
-                                        <a href="{{ route('approvals.show', $proposal) }}" class="btn btn-outline-success btn-sm"><i class="bi bi-check2-circle me-1"></i>Approve</a>
+                                    @if ($proposal->status === \App\Enums\ProposalStatus::SubmittedToApprover && auth()->user()->role === \App\Enums\UserRole::Approver)
+                                        <a href="{{ route('approvals.show', $proposal) }}" class="btn btn-outline-success btn-sm">Approve</a>
                                     @endif
 
-                                    @if (in_array($proposal->status, [\App\Enums\ProposalStatus::Approved, \App\Enums\ProposalStatus::SapReconciliationPending, \App\Enums\ProposalStatus::SapMismatch, \App\Enums\ProposalStatus::ReadyForActivation, \App\Enums\ProposalStatus::Completed], true))
-                                        <a href="{{ route('reconciliations.show', $proposal) }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-arrow-left-right me-1"></i>Rekonsiliasi SAP</a>
+                                    @if (auth()->user()->role === \App\Enums\UserRole::Administrator && in_array($proposal->status, [\App\Enums\ProposalStatus::Approved, \App\Enums\ProposalStatus::SapReconciliationPending, \App\Enums\ProposalStatus::SapMismatch, \App\Enums\ProposalStatus::ReadyForActivation, \App\Enums\ProposalStatus::Completed], true))
+                                        <a href="{{ route('reconciliations.show', $proposal) }}" class="btn btn-outline-dark btn-sm">Rekonsiliasi</a>
                                     @endif
                                 </div>
                             </td>

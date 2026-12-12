@@ -157,6 +157,7 @@ class BomProposalController extends Controller
             'baseSnapshot.material',
             'baseSnapshot.items.component',
             'items.component',
+            'workflowHistories.actor',
         ]);
 
         $materials = Material::orderBy('material_code')->get();

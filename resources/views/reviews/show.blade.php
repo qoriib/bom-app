@@ -14,7 +14,7 @@
                 <thead class="table-light">
                     <tr>
                         <th class="fw-medium">Item</th>
-                        <th class="fw-medium">Component</th>
+                        <th class="fw-medium">Komponen</th>
                         <th class="fw-medium text-end">Qty</th>
                         <th class="fw-medium">UoM</th>
                         <th class="fw-medium">Opsi</th>

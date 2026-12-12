@@ -4,9 +4,10 @@ namespace App\Enums;
 
 enum UserRole: string
 {
-    case Administrator = 'administrator';
+    case Requester = 'requester';
     case Reviewer = 'reviewer';
     case Approver = 'approver';
+    case Administrator = 'administrator';
 
     /**
      * @return list<string>
@@ -19,9 +20,10 @@ enum UserRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Administrator => 'Administrator',
+            self::Requester => 'Requester (PPIC)',
             self::Reviewer => 'Reviewer',
             self::Approver => 'Approver',
+            self::Administrator => 'Administrator',
         };
     }
 }

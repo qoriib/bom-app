@@ -17,6 +17,25 @@ uses(RefreshDatabase::class);
 test('guests are redirected to login and role middleware enforces access', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 
+    $requester = User::factory()->requester()->create();
+    $this->actingAs($requester)
+        ->get(route('bom-proposals.create'))
+        ->assertOk();
+    $this->actingAs($requester)
+        ->get(route('sap-snapshots.create'))
+        ->assertForbidden();
+
+    $admin = User::factory()->administrator()->create();
+    $this->actingAs($admin)
+        ->get(route('bom-proposals.create'))
+        ->assertForbidden();
+    $this->actingAs($admin)
+        ->get(route('reviews.index'))
+        ->assertForbidden();
+    $this->actingAs($admin)
+        ->get(route('approvals.index'))
+        ->assertForbidden();
+
     $reviewer = User::factory()->reviewer()->create();
     $this->actingAs($reviewer)
         ->get(route('users.index'))
@@ -63,6 +82,7 @@ test('administrator can import sap snapshot csv and lookup by code and change nu
 test('full bom proposal workflow from creation to review, approval, sap reconciliation, and activation', function () {
     $this->seed(DatabaseSeeder::class);
 
+    $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
     $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
     $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
     $approver = User::where('email', 'approver@bomapp.test')->firstOrFail();
@@ -71,8 +91,8 @@ test('full bom proposal workflow from creation to review, approval, sap reconcil
     $firstItem = $baseSnapshot->items->firstWhere('item_no', '0010');
     $secondItem = $baseSnapshot->items->firstWhere('item_no', '0020');
 
-    // 1. Create & submit proposal
-    $this->actingAs($admin)
+    // 1. Requester creates & submits proposal
+    $this->actingAs($requester)
         ->post(route('bom-proposals.store'), [
             'base_snapshot_id' => $baseSnapshot->id,
             'target_change_no' => 'ECN-2026-777',
@@ -202,26 +222,38 @@ test('administrator can manage materials and user roles', function () {
 test('all bootstrap 5 auth and dashboard views render without errors', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $this->get(route('login'))->assertOk()->assertSee('Bill of Material System');
+    $this->get(route('login'))->assertOk()->assertSee('Bill of Material');
 
+    $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
     $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
+    $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
+    $approver = User::where('email', 'approver@bomapp.test')->firstOrFail();
     $proposal = BomChangeProposal::where('proposal_code', 'PROP-2026-0001')->firstOrFail();
 
     $this->actingAs($admin)->get(route('dashboard'))->assertOk();
     $this->actingAs($admin)->get(route('sap-snapshots.index'))->assertOk();
     $this->actingAs($admin)->get(route('sap-snapshots.create'))->assertOk();
-    $this->actingAs($admin)->get(route('bom-proposals.create', ['material_code' => 'BLK-0001']))->assertOk()->assertSee('Bulk Formula Cream A');
+    $this->actingAs($requester)->get(route('bom-proposals.create', ['material_code' => 'BLK-0001']))->assertOk()->assertSee('Bulk Formula Cream A');
     $this->actingAs($admin)->get(route('bom-proposals.show', $proposal))->assertOk();
-    $this->actingAs($admin)->get(route('reviews.index'))->assertOk();
-    $this->actingAs($admin)->get(route('approvals.index'))->assertOk();
+    $this->actingAs($reviewer)->get(route('reviews.index'))->assertOk();
+    $this->actingAs($approver)->get(route('approvals.index'))->assertOk();
     $this->actingAs($admin)->get(route('reconciliations.show', $proposal))->assertOk();
     $this->actingAs($admin)->get(route('materials.index'))->assertOk();
     $this->actingAs($admin)->get(route('users.index'))->assertOk();
+
+    // Proposal needing revision shows revision comment on edit page
+    $revisionProposal = BomChangeProposal::where('proposal_code', 'PROP-2026-0004')->firstOrFail();
+    $this->actingAs($requester)
+        ->get(route('bom-proposals.edit', $revisionProposal))
+        ->assertOk()
+        ->assertSee('Catatan Revisi')
+        ->assertSee('Mohon lampirkan nomor referensi SFF dari tim Packaging.');
 });
 
 test('strict validation and workflow state guards reject invalid inputs', function () {
     $this->seed(DatabaseSeeder::class);
 
+    $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
     $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
     $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
     $proposalDraft = BomChangeProposal::where('proposal_code', 'PROP-2026-0002')->firstOrFail();
@@ -229,7 +261,7 @@ test('strict validation and workflow state guards reject invalid inputs', functi
     $firstItem = $baseSnapshot->items->first();
 
     // Non-delete item with quantity 0 must fail
-    $this->actingAs($admin)
+    $this->actingAs($requester)
         ->post(route('bom-proposals.store'), [
             'base_snapshot_id' => $baseSnapshot->id,
             'proposed_base_quantity' => 1000,
@@ -267,14 +299,90 @@ test('strict validation and workflow state guards reject invalid inputs', functi
         ->assertSessionHas('error');
     expect($admin->fresh()->is_active)->toBeTrue();
 
-    // CSV templates download cleanly (generic and proposal-scoped)
+    // Excel template in public/templates exists and is downloadable
+    $templatePath = public_path('templates/template-sap-bom-import.xlsx');
+    expect(file_exists($templatePath))->toBeTrue();
+
     $this->actingAs($admin)
         ->get(route('sap-snapshots.template'))
         ->assertOk()
-        ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        ->assertHeader('content-disposition', 'attachment; filename=template-sap-bom-import.xlsx');
 
     $this->actingAs($admin)
         ->get(route('sap-snapshots.template', ['proposal_id' => $proposalDraft->id]))
         ->assertOk()
         ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+    // Public Excel template can be imported directly
+    $uploadedXlsx = new UploadedFile(
+        $templatePath,
+        'template-sap-bom-import.xlsx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        null,
+        true
+    );
+    $this->actingAs($admin)
+        ->post(route('sap-snapshots.store'), [
+            'file' => $uploadedXlsx,
+            'source_type' => 'SAP_INITIAL',
+        ])
+        ->assertRedirect();
+
+    $xlsxSnapshot = SapBomSnapshot::with('items')
+        ->where('bom_number', '00000082')
+        ->where('header_change_no', '500000000720')
+        ->firstOrFail();
+
+    expect((float) $xlsxSnapshot->base_quantity)->toBe(135.575)
+        ->and($xlsxSnapshot->base_uom)->toBe('KG')
+        ->and($xlsxSnapshot->valid_from?->format('Y-m-d'))->toBe('2026-07-28')
+        ->and($xlsxSnapshot->valid_to?->format('Y-m-d'))->toBe('2099-12-31')
+        ->and($xlsxSnapshot->items)->toHaveCount(17)
+        ->and((float) $xlsxSnapshot->items->firstWhere('item_no', '0180')->quantity)->toBe(11.45)
+        ->and($xlsxSnapshot->items->firstWhere('item_no', '0020')->uom)->toBe('L')
+        ->and($xlsxSnapshot->items->firstWhere('item_no', '0020')->item_category)->toBe('N');
+});
+
+test('every role is strictly restricted to its own domain actions', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
+    $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
+    $approver = User::where('email', 'approver@bomapp.test')->firstOrFail();
+    $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
+    $proposal = BomChangeProposal::where('proposal_code', 'PROP-2026-0002')->firstOrFail();
+
+    // Requester cannot access review, approval, SAP import, reconciliation actions, materials write, or users
+    $this->actingAs($requester)->get(route('reviews.index'))->assertForbidden();
+    $this->actingAs($requester)->get(route('approvals.index'))->assertForbidden();
+    $this->actingAs($requester)->get(route('sap-snapshots.create'))->assertForbidden();
+    $this->actingAs($requester)->get(route('sap-snapshots.template'))->assertForbidden();
+    $this->actingAs($requester)->post(route('reconciliations.mark-matched', $proposal))->assertForbidden();
+    $this->actingAs($requester)->post(route('materials.store'), [])->assertForbidden();
+    $this->actingAs($requester)->get(route('users.index'))->assertForbidden();
+
+    // Reviewer cannot access proposal editor, approval, SAP import, reconciliation actions, materials write, or users
+    $this->actingAs($reviewer)->get(route('bom-proposals.create'))->assertForbidden();
+    $this->actingAs($reviewer)->get(route('bom-proposals.edit', $proposal))->assertForbidden();
+    $this->actingAs($reviewer)->get(route('approvals.index'))->assertForbidden();
+    $this->actingAs($reviewer)->get(route('sap-snapshots.create'))->assertForbidden();
+    $this->actingAs($reviewer)->post(route('reconciliations.send-to-activation', $proposal))->assertForbidden();
+    $this->actingAs($reviewer)->post(route('materials.store'), [])->assertForbidden();
+    $this->actingAs($reviewer)->get(route('users.index'))->assertForbidden();
+
+    // Approver cannot access proposal editor, review, SAP import, reconciliation actions, materials write, or users
+    $this->actingAs($approver)->get(route('bom-proposals.create'))->assertForbidden();
+    $this->actingAs($approver)->get(route('reviews.index'))->assertForbidden();
+    $this->actingAs($approver)->get(route('sap-snapshots.create'))->assertForbidden();
+    $this->actingAs($approver)->post(route('reconciliations.compare', $proposal))->assertForbidden();
+    $this->actingAs($approver)->post(route('materials.store'), [])->assertForbidden();
+    $this->actingAs($approver)->get(route('users.index'))->assertForbidden();
+
+    // Administrator cannot create/edit/submit proposals, review, or approve
+    $this->actingAs($admin)->get(route('bom-proposals.create'))->assertForbidden();
+    $this->actingAs($admin)->post(route('bom-proposals.store'), [])->assertForbidden();
+    $this->actingAs($admin)->get(route('bom-proposals.edit', $proposal))->assertForbidden();
+    $this->actingAs($admin)->post(route('bom-proposals.submit-review', $proposal))->assertForbidden();
+    $this->actingAs($admin)->get(route('reviews.index'))->assertForbidden();
+    $this->actingAs($admin)->get(route('approvals.index'))->assertForbidden();
 });

@@ -72,11 +72,11 @@
             <tr>
                 <th>Item</th>
                 <th>Item Category</th>
-                <th>Component</th>
-                <th>Component Description</th>
+                <th>Komponen</th>
+                <th>Deskripsi Komponen</th>
                 <th class="text-end">Quantity/ Batch</th>
                 <th>UoM</th>
-                <th>*Option</th>
+                <th>*Opsi</th>
                 <th>Alt Item Group</th>
                 <th>Priority</th>
                 <th>Strategy</th>
@@ -108,7 +108,7 @@
     <div class="small text-secondary mb-3">
         <strong>Keterangan:</strong>
         Item Category: <code>L</code> = Stock Item, <code>N</code> = Non Stock Item |
-        *Option: <code>A</code> = ADD, <code>D</code> = DELETE, <code>C</code> = CHANGE QTY, <code>DC</code> = DISCONTINUE, <code>R</code> = REACTIVE
+        *Opsi: <code>A</code> = ADD, <code>D</code> = DELETE, <code>C</code> = CHANGE QTY, <code>DC</code> = DISCONTINUE, <code>R</code> = REACTIVE
     </div>
 
     {{-- Old Deleted Component --}}
@@ -122,11 +122,11 @@
             <thead class="table-light">
                 <tr>
                     <th>Item</th>
-                    <th>Component</th>
-                    <th>Component Description</th>
+                    <th>Komponen</th>
+                    <th>Deskripsi Komponen</th>
                     <th class="text-end">Quantity</th>
                     <th>UoM</th>
-                    <th>*Option</th>
+                    <th>*Opsi</th>
                     <th>Remark</th>
                 </tr>
             </thead>
@@ -166,7 +166,7 @@
                 <td class="py-4">
                     <div class="fw-semibold">{{ $proposal->creator->name }}</div>
                     <div class="text-secondary font-monospace">{{ $proposal->created_at?->format('d M Y H:i') }}</div>
-                    <div class="mt-2 fw-bold">PPIC</div>
+                    <div class="mt-2 fw-bold">{{ $proposal->creator->role->label() }}</div>
                 </td>
                 <td class="py-4">
                     <div class="fw-semibold">{{ $proposal->reviewer?->name ?? '-' }}</div>

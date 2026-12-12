@@ -16,7 +16,7 @@ class BomChangeProposalSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::where('email', 'admin@bomapp.test')->firstOrFail();
+        $requester = User::where('email', 'requester@bomapp.test')->firstOrFail();
         $ppic2 = User::where('email', 'ppic2@bomapp.test')->firstOrFail();
         $reviewer = User::where('email', 'reviewer@bomapp.test')->firstOrFail();
         $approver = User::where('email', 'approver@bomapp.test')->firstOrFail();
@@ -49,7 +49,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'KG',
                 'notes' => 'Penyesuaian komposisi Active Base & penambahan Botanical Fragrance.',
                 'status' => ProposalStatus::ReadyForActivation,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDays(2),
                 'approved_by' => $approver->id,
@@ -70,7 +70,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'TUB',
                 'notes' => 'Penyesuaian overage tube packaging menjadi 1010 EA.',
                 'status' => ProposalStatus::SubmittedToReviewer,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
             ],
             [
                 'proposal_code' => 'PROP-2026-0003',
@@ -123,7 +123,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'KG',
                 'notes' => 'Penambahan preservative sesuai hasil stability test.',
                 'status' => ProposalStatus::SubmittedToApprover,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDay(),
             ],
@@ -142,7 +142,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'KG',
                 'notes' => 'Disetujui Head of SC, menunggu input ke SAP.',
                 'status' => ProposalStatus::Approved,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDays(4),
                 'approved_by' => $approver->id,
@@ -163,7 +163,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'KG',
                 'notes' => 'Tabel 3 SAP sudah diupload, menunggu verifikasi akhir.',
                 'status' => ProposalStatus::SapReconciliationPending,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDays(5),
                 'approved_by' => $approver->id,
@@ -184,7 +184,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'KG',
                 'notes' => 'Selisih input qty Ascorbic Acid di SAP (85 KG vs usulan 80 KG).',
                 'status' => ProposalStatus::SapMismatch,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDays(6),
                 'approved_by' => $approver->id,
@@ -205,7 +205,7 @@ class BomChangeProposalSeeder extends Seeder
                 'proposed_base_uom' => 'BTL',
                 'notes' => 'Penghapusan Carton Box lama & penyesuaian scrap Dropper Bottle.',
                 'status' => ProposalStatus::Completed,
-                'created_by' => $admin->id,
+                'created_by' => $requester->id,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now()->subDays(9),
                 'approved_by' => $approver->id,
@@ -268,7 +268,7 @@ class BomChangeProposalSeeder extends Seeder
                     'proposed_base_uom' => $snapItem->base_uom,
                     'notes' => "Usulan penyesuaian formula/packaging untuk {$snapItem->material->material_number} (#{$num}).",
                     'status' => $status,
-                    'created_by' => $num % 2 === 0 ? $admin->id : $ppic2->id,
+                    'created_by' => $num % 2 === 0 ? $requester->id : $ppic2->id,
                     'reviewed_by' => $isReviewed ? $reviewer->id : null,
                     'reviewed_at' => $isReviewed ? now()->subDays(25 - $num) : null,
                     'approved_by' => $isApproved ? $approver->id : null,

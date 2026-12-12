@@ -9,54 +9,60 @@ document.addEventListener('DOMContentLoaded', () => {
     const materialOptions = `@foreach ($materials as $mat)<option value="{{ $mat->id }}" data-code="{{ e($mat->material_code) }}">{{ e($mat->material_code) }} — {{ e($mat->material_number) }}</option>@endforeach`;
     const changeOptions = `@foreach ($changeOptions as $opt)<option value="{{ $opt->value }}">{{ e($opt->label()) }}</option>@endforeach`;
 
-    function updateRowRemark(row) {
+    function syncRowState(row, sourceElement) {
         const badge = row.querySelector('.auto-remark');
-        const combineEl = row.querySelector('.combine-preview');
-        if (!badge) return;
+        const optSelect = row.querySelector('.option-select');
+        if (!badge || !optSelect) return;
 
         const origQty = row.dataset.origQty;
         const origUom = row.dataset.origUom;
         const origComp = row.dataset.origComp;
         const origIct = row.dataset.origIct;
-        const headerCode = row.dataset.headerCode || 'BOM';
 
-        const itemNo = row.querySelector('.item-no-input')?.value || '';
         const compSelect = row.querySelector('.comp-select');
-        const compCode = compSelect?.selectedOptions?.[0]?.dataset?.code || '';
         const curQty = parseFloat(row.querySelector('.qty-input')?.value || '0');
         const curUom = (row.querySelector('.uom-input')?.value || '').trim().toUpperCase();
         const curComp = compSelect?.value || '';
         const curIct = row.querySelector('.ict-select')?.value || '';
-        const curOpt = row.querySelector('.option-select')?.value || 'NONE';
 
-        const changed = !origComp
-            || curOpt !== 'NONE'
+        const isNewRow = !origComp;
+        const dataModified = isNewRow
             || String(curComp) !== String(origComp)
             || Math.abs(curQty - parseFloat(origQty || '0')) > 0.0001
             || curUom !== String(origUom || '').toUpperCase()
             || curIct !== String(origIct || '');
 
-        badge.textContent = changed ? 'Change' : 'No Change';
-        badge.className = changed
-            ? 'auto-remark badge text-bg-warning mb-1'
-            : 'auto-remark badge text-bg-secondary mb-1';
+        // Otomatis isi dropdown Opsi saat user mengubah field data (kecuali jika user mengubah Opsi itu sendiri)
+        if (sourceElement !== optSelect) {
+            const currentOpt = optSelect.value;
+            const manualSpecialOpt = ['DELETE', 'DISCONTINUE', 'REACTIVE'].includes(currentOpt);
 
-        if (combineEl) {
-            combineEl.textContent = `${headerCode}|${itemNo}|${compCode}|${curQty.toFixed(4)}|${curUom}`;
+            if (isNewRow) {
+                optSelect.value = 'ADD';
+            } else if (!manualSpecialOpt) {
+                optSelect.value = dataModified ? 'CHANGE_QTY' : 'NONE';
+            }
         }
+
+        const changed = dataModified || optSelect.value !== 'NONE';
+        badge.textContent = changed ? 'Berubah' : 'Tidak Berubah';
+        badge.className = changed
+            ? 'auto-remark badge text-bg-warning'
+            : 'auto-remark badge text-bg-secondary';
     }
 
     tbody.addEventListener('input', (e) => {
         const row = e.target.closest('tr');
-        if (row) updateRowRemark(row);
+        if (row) syncRowState(row, e.target);
     });
     tbody.addEventListener('change', (e) => {
         const row = e.target.closest('tr');
-        if (row) updateRowRemark(row);
+        if (row) syncRowState(row, e.target);
     });
     tbody.addEventListener('click', (e) => {
-        if (e.target.classList.contains('remove-row')) {
-            e.target.closest('tr')?.remove();
+        const removeBtn = e.target.closest('.remove-row');
+        if (removeBtn) {
+            removeBtn.closest('tr')?.remove();
         }
     });
 
@@ -87,12 +93,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <select name="items[${rowIndex}][change_option]" class="form-select form-select-sm option-select">${changeOptions}</select>
             </td>
             <td>
-                <span class="auto-remark badge text-bg-warning mb-1">Change</span>
-                <div class="combine-preview text-secondary font-monospace mb-1" style="font-size: 0.7rem;">NEW</div>
-                <input type="text" name="items[${rowIndex}][item_remark]" placeholder="Catatan..." class="form-control form-control-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="auto-remark badge text-bg-warning">Berubah</span>
+                    <input type="text" name="items[${rowIndex}][item_remark]" placeholder="Catatan..." class="form-control form-control-sm">
+                </div>
             </td>
-            <td class="text-center">
-                <button type="button" class="btn btn-outline-danger btn-sm remove-row">Hapus</button>
+            <td class="text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-row"><i class="bi bi-trash"></i></button>
             </td>
         `;
         tr.querySelector('.option-select').value = 'ADD';

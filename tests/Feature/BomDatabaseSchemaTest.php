@@ -30,7 +30,7 @@ test('all bom tables and expected columns exist', function () {
 test('database seeder populates bom workflow data with working relationships', function () {
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::count())->toBe(5)
+    expect(User::count())->toBe(6)
         ->and(Material::count())->toBe(28)
         ->and(SapBomSnapshot::count())->toBe(19)
         ->and(SapBomSnapshotItem::count())->toBe(58)
@@ -52,7 +52,7 @@ test('database seeder populates bom workflow data with working relationships', f
     ])->where('proposal_code', 'PROP-2026-0001')->firstOrFail();
 
     expect($proposal->status)->toBe(ProposalStatus::ReadyForActivation)
-        ->and($proposal->creator->role)->toBe(UserRole::Administrator)
+        ->and($proposal->creator->role)->toBe(UserRole::Requester)
         ->and($proposal->reviewer->role)->toBe(UserRole::Reviewer)
         ->and($proposal->approver->role)->toBe(UserRole::Approver)
         ->and($proposal->baseSnapshot->material->material_code)->toBe('BLK-0001')

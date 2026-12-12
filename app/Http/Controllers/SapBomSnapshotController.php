@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SapBomSnapshotController extends Controller
@@ -58,19 +59,21 @@ class SapBomSnapshotController extends Controller
         return view('sap-snapshots.create', compact('sourceTypes'));
     }
 
-    public function downloadTemplate(Request $request): StreamedResponse
+    public function downloadTemplate(Request $request): BinaryFileResponse|StreamedResponse
     {
         $validated = $request->validate([
             'proposal_id' => ['nullable', 'integer', 'exists:bom_change_proposals,id'],
         ]);
 
-        $proposal = ! empty($validated['proposal_id'])
-            ? BomChangeProposal::with(['baseSnapshot.material', 'items.component'])->find($validated['proposal_id'])
-            : null;
+        if (empty($validated['proposal_id'])) {
+            return response()->download(
+                public_path('templates/template-sap-bom-import.xlsx'),
+                'template-sap-bom-import.xlsx'
+            );
+        }
 
-        $filename = $proposal
-            ? "template-sap-bom-{$proposal->proposal_code}.csv"
-            : 'template-sap-bom-import.csv';
+        $proposal = BomChangeProposal::with(['baseSnapshot.material', 'items.component'])->find($validated['proposal_id']);
+        $filename = "template-sap-bom-{$proposal->proposal_code}.csv";
 
         return response()->streamDownload(function () use ($proposal): void {
             $out = fopen('php://output', 'wb');

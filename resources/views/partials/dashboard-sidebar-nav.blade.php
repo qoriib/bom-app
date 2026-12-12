@@ -31,7 +31,7 @@
             </a>
         </li>
 
-        @if (in_array($role, ['reviewer', 'administrator'], true))
+        @if ($role === 'reviewer')
             <li class="nav-item">
                 <a href="{{ route('reviews.index') }}"
                    class="nav-link d-flex align-items-center justify-content-between gap-2 px-3 py-2 text-nowrap {{ request()->routeIs('reviews.*') ? 'active fw-semibold' : 'text-white-50' }}">
@@ -46,7 +46,7 @@
             </li>
         @endif
 
-        @if (in_array($role, ['approver', 'administrator'], true))
+        @if ($role === 'approver')
             <li class="nav-item">
                 <a href="{{ route('approvals.index') }}"
                    class="nav-link d-flex align-items-center justify-content-between gap-2 px-3 py-2 text-nowrap {{ request()->routeIs('approvals.*') ? 'active fw-semibold' : 'text-white-50' }}">

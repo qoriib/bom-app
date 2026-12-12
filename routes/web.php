@@ -19,7 +19,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'role:administrator,reviewer,approver'])->group(function () {
+Route::middleware(['auth', 'role:requester,reviewer,approver,administrator'])->group(function () {
 
     // Dashboard / Ringkasan Alur BoM
     Route::get('/', [BomProposalController::class, 'index'])->name('dashboard');
@@ -47,7 +47,7 @@ Route::middleware(['auth', 'role:administrator,reviewer,approver'])->group(funct
     Route::prefix('bom-proposals')->name('bom-proposals.')->group(function () {
         Route::get('/', [BomProposalController::class, 'index'])->name('index');
 
-        Route::middleware(['role:administrator'])->group(function () {
+        Route::middleware(['role:requester'])->group(function () {
             Route::get('/create/from-snapshot', [BomProposalController::class, 'create'])->name('create');
             Route::post('/', [BomProposalController::class, 'store'])->name('store');
             Route::get('/{proposal}/edit', [BomProposalController::class, 'edit'])->name('edit');
@@ -59,7 +59,7 @@ Route::middleware(['auth', 'role:administrator,reviewer,approver'])->group(funct
     });
 
     // 4. Tahap Reviewer
-    Route::prefix('reviews')->name('reviews.')->middleware(['role:reviewer,administrator'])->group(function () {
+    Route::prefix('reviews')->name('reviews.')->middleware(['role:reviewer'])->group(function () {
         Route::get('/', [BomReviewController::class, 'index'])->name('index');
         Route::get('/{proposal}', [BomReviewController::class, 'show'])->name('show');
         Route::post('/{proposal}/approve', [BomReviewController::class, 'approve'])->name('approve');
@@ -67,7 +67,7 @@ Route::middleware(['auth', 'role:administrator,reviewer,approver'])->group(funct
     });
 
     // 5. Tahap Approver (Head of SC)
-    Route::prefix('approvals')->name('approvals.')->middleware(['role:approver,administrator'])->group(function () {
+    Route::prefix('approvals')->name('approvals.')->middleware(['role:approver'])->group(function () {
         Route::get('/', [BomApprovalController::class, 'index'])->name('index');
         Route::get('/{proposal}', [BomApprovalController::class, 'show'])->name('show');
         Route::post('/{proposal}/approve', [BomApprovalController::class, 'approve'])->name('approve');

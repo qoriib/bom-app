@@ -35,11 +35,11 @@ enum ProposalItemChangeOption: string
     {
         return match ($this) {
             self::None => 'Tidak Ada',
-            self::Add => 'A — Tambah Item',
-            self::Delete => 'D — Hapus Item',
-            self::ChangeQty => 'C — Ubah Qty',
-            self::Discontinue => 'DC — Discontinue',
-            self::Reactive => 'R — Reaktif',
+            self::Add => 'Tambah',
+            self::Delete => 'Hapus',
+            self::ChangeQty => 'Ubah Jumlah',
+            self::Discontinue => 'Nonaktifkan',
+            self::Reactive => 'Aktifkan Kembali',
         };
     }
 }

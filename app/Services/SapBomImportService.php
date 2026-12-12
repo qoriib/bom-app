@@ -86,7 +86,7 @@ class SapBomImportService
                 }
 
                 $componentName = $this->pick($row, ['bom_component_name', 'bom_component', 'component_description', 'component_name']) ?: $componentCode;
-                $itemUom = $this->pick($row, ['uom', 'item_uom', 'un', 'unit']) ?: 'KG';
+                $itemUom = $this->pick($row, ['uom_2', 'item_uom', 'uom', 'un', 'unit']) ?: 'KG';
 
                 $component = Material::firstOrCreate(
                     ['material_code' => $componentCode],
@@ -99,6 +99,8 @@ class SapBomImportService
 
                 $itemNo = $this->pick($row, ['item_no', 'item']) ?: str_pad((string) (($index + 1) * 10), 4, '0', STR_PAD_LEFT);
                 $itemQty = $this->toDecimal($this->pick($row, ['quantity', 'qty', 'comp_qty']) ?: '0');
+                $itemUom = $this->pick($row, ['uom_2', 'item_uom', 'uom', 'un', 'unit']) ?: 'KG';
+                $itemChangeNo = $this->pick($row, ['change_no_2', 'item_change_no', 'change_no_item']) ?: $headerChangeNo;
                 $combineKey = $this->pick($row, ['combine', 'combine_key'])
                     ?: "{$materialCode}|{$itemNo}|{$componentCode}|".number_format($itemQty, 4, '.', '')."|{$itemUom}";
 
@@ -112,8 +114,8 @@ class SapBomImportService
                     'bom_category' => $this->pick($row, ['bom_category', 'bomcat']) ?: 'M',
                     'quantity' => $itemQty,
                     'uom' => $itemUom,
-                    'item_change_no' => $this->pick($row, ['item_change_no', 'change_no_item']) ?: $headerChangeNo,
-                    'deletion_indicator' => $this->pick($row, ['deletion_indicator', 'deid', 'del_ind']) ?: null,
+                    'item_change_no' => $itemChangeNo,
+                    'deletion_indicator' => $this->pick($row, ['deid_2', 'deletion_indicator', 'deid', 'del_ind']) ?: null,
                     'strategy' => $this->pick($row, ['strategy', 'str']) ?: null,
                     'item_group' => $this->pick($row, ['item_group', 'grp']) ?: null,
                     'storage_location' => $this->pick($row, ['storage_location', 'stloc']) ?: null,
@@ -124,7 +126,7 @@ class SapBomImportService
                     'sap_flag' => $this->pick($row, ['sap_flag', 'id']) ?: null,
                     'combine_key' => $combineKey,
                     'valid_from' => $this->toDate($this->pick($row, ['item_valid_from', 'valid_from'])),
-                    'valid_to' => $this->toDate($this->pick($row, ['item_valid_to', 'valid_to'])),
+                    'valid_to' => $this->toDate($this->pick($row, ['valid_to_2', 'item_valid_to', 'valid_to'])),
                 ]);
             }
 
@@ -182,7 +184,7 @@ class SapBomImportService
 
         while (($data = fgetcsv($handle, 0, $delimiter)) !== false) {
             if ($headers === null) {
-                $headers = array_map(fn (?string $h): string => $this->normalizeHeader((string) $h), $data);
+                $headers = $this->normalizeHeaders($data);
 
                 continue;
             }
@@ -274,7 +276,7 @@ class SapBomImportService
             return [];
         }
 
-        $headers = array_map(fn (string $h): string => $this->normalizeHeader($h), $rawRows[0]);
+        $headers = $this->normalizeHeaders($rawRows[0]);
         $rows = [];
 
         foreach (array_slice($rawRows, 1) as $rowValues) {
@@ -303,6 +305,32 @@ class SapBomImportService
         }
 
         return max(0, $index - 1);
+    }
+
+    /**
+     * Disambiguate duplicate normalized header names (e.g., UoM / Change No. / Valid to).
+     *
+     * @param  array<int, string|null>  $rawHeaders
+     * @return list<string>
+     */
+    private function normalizeHeaders(array $rawHeaders): array
+    {
+        $seen = [];
+        $result = [];
+
+        foreach ($rawHeaders as $raw) {
+            $base = $this->normalizeHeader((string) $raw);
+            if ($base === '') {
+                $result[] = '';
+
+                continue;
+            }
+
+            $seen[$base] = ($seen[$base] ?? 0) + 1;
+            $result[] = $seen[$base] === 1 ? $base : "{$base}_{$seen[$base]}";
+        }
+
+        return $result;
     }
 
     private function normalizeHeader(string $header): string
@@ -347,8 +375,20 @@ class SapBomImportService
 
     private function toDate(string $value): ?string
     {
+        $value = trim($value);
         if ($value === '') {
             return null;
+        }
+
+        foreach (['d/m/y', 'd/m/Y', 'Y-m-d', 'd.m.Y', 'd.m.y'] as $format) {
+            $parsed = \DateTimeImmutable::createFromFormat($format, $value);
+            if ($parsed !== false) {
+                if (str_ends_with($format, 'y') && (int) $parsed->format('Y') < 2000) {
+                    $parsed = $parsed->modify('+100 years');
+                }
+
+                return $parsed->format('Y-m-d');
+            }
         }
 
         $timestamp = strtotime($value);
